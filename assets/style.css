@@ -672,6 +672,9 @@ h2 {
 }
 .result-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .result-actions .btn { height: 44px; padding: 0 20px; font-size: 13.5px; }
+.result-ok { border-color: var(--bronze); background: #FBF6EF; }
+.result-note { font-size: 13px; line-height: 1.8; color: var(--muted); }
+button.btn:disabled { opacity: .6; cursor: default; }
 
 /* ---------- footer ---------- */
 .footer { background: var(--ink); color: var(--bone); padding-top: clamp(48px, 6vw, 80px); }

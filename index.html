@@ -365,15 +365,24 @@
       <p class="form-error" id="form-error" role="alert" hidden></p>
 
       <div class="form-actions">
-        <button type="submit" class="btn btn-solid">견적 문의 보내기</button>
+        <button type="submit" class="btn btn-solid" id="submit-btn">견적 문의 보내기</button>
         <a class="btn btn-line" href="tel:010-9231-9592">전화로 문의</a>
       </div>
       <p class="form-micro">
-        보내기를 누르면 메일 앱에 정리된 문의 내용이 열립니다. 메일 앱이 없다면 아래 문자 링크를 이용해 주세요.
+        보내기를 누르면 문의 내용이 바로 접수되며, 확인 후 빠르게 연락드리겠습니다. 입력하신 연락처는 견적 상담 용도로만 사용합니다.
       </p>
 
+      <div class="result result-ok" id="sent" hidden>
+        <p class="result-title">견적 문의가 정상 접수되었습니다.</p>
+        <p class="result-note">확인 후 빠르게 연락드리겠습니다. 급하신 경우 아래로 바로 연락 주셔도 됩니다.</p>
+        <div class="result-actions">
+          <a class="btn btn-solid" href="tel:010-9231-9592">010-9231-9592 전화하기</a>
+          <a class="btn btn-line" href="sms:010-9231-9592">문자 보내기</a>
+        </div>
+      </div>
+
       <div class="result" id="result" hidden>
-        <p class="result-title">문의 내용이 정리되었습니다.</p>
+        <p class="result-title">자동 접수가 되지 않았습니다. 아래 방법으로 보내 주세요.</p>
         <pre class="result-body" id="result-body"></pre>
         <div class="result-actions">
           <a class="btn btn-solid" id="send-mail" href="mailto:primelove@naver.com">메일로 보내기</a>

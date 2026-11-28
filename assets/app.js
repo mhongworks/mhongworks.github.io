@@ -281,16 +281,22 @@
     if (e.key === "ArrowRight") render(idx + 1);
   });
 
-  /* ---------- quote form ---------- */
+  /* ---------- quote form ----------
+     2026-11-28: FormSubmit(무료 폼 서비스) 연동.
+     보내기를 누르면 고객의 메일 앱을 열지 않고 바로 primelove@naver.com 으로 전송됩니다.
+     네트워크/서비스 오류일 때만 기존 메일·문자·복사 폴백을 보여줍니다. */
   var form = document.getElementById("quote-form");
   var errBox = document.getElementById("form-error");
   var result = document.getElementById("result");
   var resultBody = document.getElementById("result-body");
+  var sentBox = document.getElementById("sent");
+  var submitBtn = document.getElementById("submit-btn");
   var sendMail = document.getElementById("send-mail");
   var sendSms = document.getElementById("send-sms");
   var copyBtn = document.getElementById("copy-btn");
   var EMAIL = "primelove@naver.com";
   var PHONE = "010-9231-9592";
+  var FORM_ENDPOINT = "https://formsubmit.co/ajax/" + EMAIL;
 
   function val(id) {
     var el = document.getElementById(id);
@@ -328,6 +334,32 @@
     return lines.join("\n");
   }
 
+  /* FormSubmit 로 보낼 데이터 (표 형태 메일로 도착) */
+  function mailPayload() {
+    var area = val("f-area");
+    var size = val("f-size");
+    return {
+      _subject:
+        "[엠홍웍스 견적문의] " + (area ? area : "지역 미선택") + " " + (size || "평형 미선택") + " - " + val("f-phone"),
+      _template: "table",
+      _captcha: "false",
+      이름: val("f-name") || "이름 미기재",
+      연락처: val("f-phone"),
+      지역: area ? "부산 " + area : "미선택",
+      평형: size || "미선택",
+      "공사 구분": radio("kind") || "미선택",
+      "희망 등급": radio("grade") || "미선택",
+      "문의 내용": val("f-memo") || "(작성 안 함)",
+      "접수 경로": "홈페이지(mhongworks.github.io) 견적 문의 폼"
+    };
+  }
+
+  function setBusy(on) {
+    if (!submitBtn) return;
+    submitBtn.disabled = !!on;
+    submitBtn.textContent = on ? "보내는 중…" : "견적 문의 보내기";
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var phone = val("f-phone");
@@ -350,12 +382,61 @@
     resultBody.textContent = text;
     sendMail.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("엠홍웍스 인테리어 견적 문의 — " + (val("f-area") || "부산") + " " + (val("f-size") || "")) + "&body=" + encodeURIComponent(text);
     sendSms.href = "sms:" + PHONE + "?&body=" + encodeURIComponent(text);
-    result.hidden = false;
-    result.scrollIntoView({ behavior: "smooth", block: "center" });
-    sendMail.focus();
 
-    // open the user's mail client right away; the result panel stays as a fallback
-    window.location.href = sendMail.href;
+    result.hidden = true;
+    if (sentBox) sentBox.hidden = true;
+    setBusy(true);
+
+    var finished = false;
+    function showSent() {
+      if (finished) return;
+      finished = true;
+      setBusy(false);
+      if (result) result.hidden = true;
+      if (sentBox) {
+        sentBox.hidden = false;
+        sentBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+    function showFallback(why) {
+      if (finished) return;
+      finished = true;
+      setBusy(false);
+      if (sentBox) sentBox.hidden = true;
+      result.hidden = false;
+      result.scrollIntoView({ behavior: "smooth", block: "center" });
+      try { console.warn("[quote-form] automatic send failed", why); } catch (err) {}
+    }
+
+    var controller = "AbortController" in window ? new AbortController() : null;
+    var timer = setTimeout(function () {
+      if (controller) controller.abort();
+      showFallback("timeout");
+    }, 15000);
+
+    fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(mailPayload()),
+      signal: controller ? controller.signal : undefined
+    })
+      .then(function (res) {
+        return res.text().then(function (raw) {
+          var data = null;
+          try { data = JSON.parse(raw); } catch (err) {}
+          return { status: res.status, ok: res.ok, data: data, raw: raw };
+        });
+      })
+      .then(function (r) {
+        clearTimeout(timer);
+        var okFlag = r.ok && r.data && (r.data.success === "true" || r.data.success === true);
+        if (okFlag) showSent();
+        else showFallback(r);
+      })
+      .catch(function (err) {
+        clearTimeout(timer);
+        showFallback(err);
+      });
   });
 
   copyBtn.addEventListener("click", function () {
