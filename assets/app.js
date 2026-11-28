@@ -249,7 +249,7 @@
     modal.hidden = false;
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("is-locked");
-    document.getElementById("modal-close").focus();
+    document.getElementById("modal-close").focus({ preventScroll: true });
 
     /* 모바일 브라우저 뒤로가기로 모달만 닫히도록 히스토리 한 칸을 쌓습니다.
        이미 모달이 열려 다른 사례로 바뀐 경우에는 쌓지 않고 교체합니다. */
