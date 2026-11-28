@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>diag</title>
+<pre id="out">running…</pre>
+<script>
+fetch("https://formsubmit.co/ajax/primelove@naver.com", {
+  method: "POST",
+  headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Accept": "application/json" },
+  body: "_subject=" + encodeURIComponent("[엠홍웍스 견적문의] 브라우저 진단 테스트") +
+        "&_template=table&_captcha=false" +
+        "&" + encodeURIComponent("이름") + "=" + encodeURIComponent("브라우저진단") +
+        "&" + encodeURIComponent("연락처") + "=" + encodeURIComponent("테스트 확인용 010-0000-0000")
+}).then(function (r) {
+  return r.text().then(function (t) {
+    document.getElementById("out").textContent = "STATUS: " + r.status + "\nOK: " + r.ok + "\nBODY: " + t.slice(0, 800);
+  });
+}).catch(function (e) {
+  document.getElementById("out").textContent = "ERROR: " + String(e);
+});
+</script>
