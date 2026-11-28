@@ -354,6 +354,18 @@
     };
   }
 
+  /* JSON 대신 일반 폼 전송 형식으로 보냅니다.
+     (JSON 은 브라우저가 사전 요청(OPTIONS)을 먼저 보내는데, 폼 서비스 쪽 방화벽이
+      이를 막아 전송이 실패하는 경우가 있어 실제 <form> 과 같은 형식을 씁니다.) */
+  function encodePayload() {
+    var p = mailPayload();
+    var parts = [];
+    Object.keys(p).forEach(function (k) {
+      parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(p[k]));
+    });
+    return parts.join("&");
+  }
+
   function setBusy(on) {
     if (!submitBtn) return;
     submitBtn.disabled = !!on;
@@ -416,8 +428,8 @@
 
     fetch(FORM_ENDPOINT, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify(mailPayload()),
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Accept": "application/json" },
+      body: encodePayload(),
       signal: controller ? controller.signal : undefined
     })
       .then(function (res) {
