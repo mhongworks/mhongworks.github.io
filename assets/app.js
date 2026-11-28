@@ -348,11 +348,11 @@
       연락처: val("f-phone"),
       지역: area ? "부산 " + area : "미선택",
       평형: size || "미선택",
-      "희망 공사 일정": val("f-schedule") || "미정",
-      "공사 구분": radio("kind") || "미선택",
-      "희망 등급": radio("grade") || "미선택",
-      "문의 내용": val("f-memo") || "(작성 안 함)",
-      "접수 경로": "홈페이지(mhongworks.github.io) 견적 문의 폼"
+      희망공사일정: val("f-schedule") || "미정",
+      공사구분: radio("kind") || "미선택",
+      희망등급: radio("grade") || "미선택",
+      문의내용: val("f-memo") || "(작성 안 함)",
+      접수경로: "홈페이지(mhongworks.github.io) 견적 문의 폼"
     };
   }
 
