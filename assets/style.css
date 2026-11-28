@@ -851,6 +851,22 @@ body.is-locked { overflow: hidden; }
   .nav.is-solid .burger span:nth-child(1) { }
   .footer-inner { grid-template-columns: 1fr; }
   .hero-foot span:last-child { display: none; }
+
+  /* 모바일: 스크롤·사진 위에서도 항상 보이는 닫기 버튼 */
+  .modal-close {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 300;
+    width: 46px;
+    height: 46px;
+    font-size: 17px;
+    color: #fff;
+    background: rgba(30, 30, 28, .78);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .35);
+  }
+  .modal-close:hover,
+  .modal-close:active { background: rgba(30, 30, 28, .94); }
 }
 
 @media (max-width: 620px) {

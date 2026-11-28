@@ -208,9 +208,10 @@
     });
   }
 
-  function openCase(key) {
+  function openCase(key, skipHistory) {
     var c = CASES[key];
     if (!c) return;
+    var wasOpen = current !== null;
     current = c;
     lastFocus = document.activeElement;
 
@@ -249,15 +250,36 @@
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("is-locked");
     document.getElementById("modal-close").focus();
+
+    /* 모바일 브라우저 뒤로가기로 모달만 닫히도록 히스토리 한 칸을 쌓습니다.
+       이미 모달이 열려 다른 사례로 바뀐 경우에는 쌓지 않고 교체합니다. */
+    if (!skipHistory) {
+      var hash = "#case-" + key;
+      try {
+        if (wasOpen) history.replaceState({ caseModal: key }, "", hash);
+        else history.pushState({ caseModal: key }, "", hash);
+      } catch (err) {}
+    }
   }
 
-  function closeModal() {
+  /* fromPopstate: 브라우저 뒤로가기가 이미 히스토리를 되돌렸으므로 다시 back() 하지 않습니다. */
+  function closeModal(fromPopstate) {
+    if (modal.hidden) return;
     modal.hidden = true;
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("is-locked");
     current = null;
     if (lastFocus) lastFocus.focus();
+
+    /* ✕ · 오버레이 · ESC 로 닫을 때는 #case-... 히스토리도 같이 정리합니다. */
+    if (!fromPopstate && location.hash.indexOf("#case-") === 0) {
+      try { history.back(); } catch (err) {}
+    }
   }
+
+  window.addEventListener("popstate", function () {
+    if (!modal.hidden) closeModal(true);
+  });
 
   cards.forEach(function (card) {
     function open() { openCase(card.dataset.case); }
@@ -270,8 +292,8 @@
     });
   });
 
-  document.getElementById("modal-close").addEventListener("click", closeModal);
-  modal.querySelector("[data-close]").addEventListener("click", closeModal);
+  document.getElementById("modal-close").addEventListener("click", function () { closeModal(); });
+  modal.querySelector("[data-close]").addEventListener("click", function () { closeModal(); });
   galPrev.addEventListener("click", function () { render(idx - 1); });
   galNext.addEventListener("click", function () { render(idx + 1); });
   document.addEventListener("keydown", function (e) {
@@ -280,6 +302,12 @@
     if (e.key === "ArrowLeft") render(idx - 1);
     if (e.key === "ArrowRight") render(idx + 1);
   });
+
+  /* #case-... 링크로 바로 들어온 경우(새로고침 포함) 해당 사례를 열어 줍니다. */
+  if (location.hash.indexOf("#case-") === 0) {
+    var initialKey = location.hash.slice(6);
+    if (CASES[initialKey]) openCase(initialKey, true);
+  }
 
   /* ---------- quote form ----------
      2026-11-28: FormSubmit(무료 폼 서비스) 연동.
